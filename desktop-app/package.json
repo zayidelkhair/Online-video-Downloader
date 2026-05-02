@@ -1,0 +1,47 @@
+{
+  "name": "video-downloader-pro",
+  "version": "1.0.0",
+  "description": "Professional video downloader for Windows - Download videos from any website",
+  "main": "src/main.js",
+  "author": "Video Downloader Team",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --debug",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "express": "^4.18.0",
+    "fluent-ffmpeg": "^2.1.2",
+    "fs-extra": "^11.2.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.videodl.app",
+    "productName": "Video Downloader Pro",
+    "directories": {
+      "buildResources": "assets"
+    },
+    "toolsets": {
+      "winCodeSign": "1.0.0"
+    },
+    "win": {
+      "target": ["nsis", "portable"],
+      "signAndEditExecutable": false,
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
