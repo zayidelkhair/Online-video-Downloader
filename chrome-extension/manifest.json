@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Video Downloader Pro",
+  "version": "1.0.0",
+  "description": "Professional video downloader – IDM‑class overlay & detection",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "webRequest",
+    "contextMenus",
+    "storage",
+    "tabs",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "Video Downloader Pro",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true
+    }
+  ],
+  "commands": {
+    "toggle-extension": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+V"
+      },
+      "description": "Toggle video downloader"
+    }
+  }
+}

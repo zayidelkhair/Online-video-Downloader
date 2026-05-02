@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Video Downloader Pro</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 420px;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: #f8f9fc;
+      color: #1e293b;
+    }
+    .header {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      padding: 18px 20px;
+      text-align: center;
+    }
+    .header h1 { font-size: 20px; margin-bottom: 4px; }
+    .header p { font-size: 12px; opacity: 0.85; }
+    .content { padding: 20px; }
+    .section { margin-bottom: 24px; }
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+    .input-group { display: flex; gap: 8px; margin-bottom: 12px; }
+    input, select, button {
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    input { flex: 1; background: white; }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    button:hover { background: #6d28d9; transform: scale(0.98); }
+    button.secondary { background: #e2e8f0; color: #1e293b; }
+    .video-list {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .video-item {
+      padding: 12px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+    }
+    .video-item:hover { background: #f8fafc; }
+    .video-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+    .video-url { font-size: 11px; color: #64748b; word-break: break-all; }
+    .status {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .status.success { background: #dcfce7; color: #166534; border-left: 3px solid #22c55e; }
+    .status.error { background: #fee2e2; color: #991b1b; border-left: 3px solid #ef4444; }
+    .footer {
+      padding: 12px 20px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    .tab-buttons {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      flex: 1;
+      background: #f1f5f9;
+      color: #334155;
+      border: none;
+      border-radius: 30px;
+      padding: 8px;
+      font-weight: 500;
+    }
+    .tab-btn.active {
+      background: #4f46e5;
+      color: white;
+    }
+    select { width: 100%; margin-bottom: 12px; background: white; }
+    .loader {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #e2e8f0;
+      border-top-color: #4f46e5;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+<div class="header">
+  <h1>🎬 Video Downloader Pro</h1>
+  <p>Detects any video on any website</p>
+</div>
+
+<div class="content">
+  <div class="tab-buttons">
+    <button class="tab-btn active" id="tab-download">Download</button>
+    <button class="tab-btn" id="tab-downloads">Downloads</button>
+    <button class="tab-btn" id="tab-settings">Settings</button>
+  </div>
+
+  <!-- Download Tab -->
+  <div id="download-tab">
+    <div class="section">
+      <div class="section-title">📎 Paste video URL or detect from current tab</div>
+      <div class="input-group">
+        <input type="text" id="video-url" placeholder="https://example.com/video">
+        <button id="detect-btn">Detect</button>
+      </div>
+      <button id="current-tab-btn" class="secondary" style="width:100%; margin-top:6px;">📺 Detect from current tab</button>
+    </div>
+
+    <div id="status-area"></div>
+
+    <div id="video-selector" style="display:none;">
+      <div class="section-title">🎥 Choose video</div>
+      <div id="videos-container" class="video-list"></div>
+      <div class="section-title" style="margin-top:16px;">⚙️ Quality</div>
+      <select id="quality">
+        <option value="best">Best quality</option>
+        <option value="hd">1080p</option>
+        <option value="720">720p</option>
+        <option value="480">480p</option>
+        <option value="audio">Audio only</option>
+      </select>
+      <button id="start-download-btn" style="width:100%">⬇️ Start Download</button>
+    </div>
+  </div>
+
+  <!-- Downloads Tab (active downloads) -->
+  <div id="downloads-tab" style="display:none;">
+    <div class="section">
+      <div class="section-title">📥 Active Downloads</div>
+      <div id="downloads-list" class="video-list">
+        <div style="padding:16px; text-align:center; color:#94a3b8;">No active downloads</div>
+      </div>
+      <button id="refresh-downloads" style="width:100%; margin-top:12px;" class="secondary">⟳ Refresh</button>
+    </div>
+  </div>
+
+  <!-- Settings Tab -->
+  <div id="settings-tab" style="display:none;">
+    <div class="section">
+      <div class="section-title">⚙️ Preferences</div>
+      <label style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <input type="checkbox" id="auto-open"> <span>Open desktop app when download starts</span>
+      </label>
+      <label style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+        <input type="checkbox" id="show-notifs" checked> <span>Show notifications</span>
+      </label>
+      <button id="save-settings-btn" style="width:100%">Save Settings</button>
+    </div>
+  </div>
+</div>
+<div class="footer">Make sure the Video Downloader Pro desktop app is running</div>
+
+<script>
+  // ----- helper: show status message -----
+  function showStatus(msg, type = 'info') {
+    const area = document.getElementById('status-area');
+    area.innerHTML = `<div class="status ${type}">${msg}</div>`;
+    setTimeout(() => { if (area.firstChild) area.innerHTML = ''; }, 4000);
+  }
+
+  // ----- send message to background -----
+  async function sendToBg(action, payload) {
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage({ action, ...payload }, (response) => {
+        resolve(response || { success: false, error: 'No response' });
+      });
+    });
+  }
+
+  // ----- detect videos from URL -----
+  async function detectFromUrl(url) {
+    if (!url) { showStatus('Enter a URL first', 'error'); return null; }
+    showStatus('🔍 Detecting videos...', 'info');
+    const resp = await sendToBg('detect-videos', { url });
+    if (!resp.success) {
+      showStatus(`Detection failed: ${resp.error}`, 'error');
+      return null;
+    }
+    if (!resp.videos || resp.videos.length === 0) {
+      showStatus('No videos found at that URL', 'error');
+      return null;
+    }
+    return resp.videos;
+  }
+
+  // ----- display video list in popup -----
+  function showVideoList(videos) {
+    const container = document.getElementById('videos-container');
+    const selectorDiv = document.getElementById('video-selector');
+    if (!videos || videos.length === 0) {
+      selectorDiv.style.display = 'none';
+      return;
+    }
+    selectorDiv.style.display = 'block';
+    container.innerHTML = '';
+    videos.forEach((vid, idx) => {
+      const div = document.createElement('div');
+      div.className = 'video-item';
+      div.innerHTML = `
+        <div class="video-title">${escapeHtml(vid.title || 'Video')}</div>
+        <div class="video-url">${escapeHtml(vid.url?.slice(0, 80) || '')}</div>
+      `;
+      div.onclick = () => {
+        document.querySelectorAll('.video-item').forEach(i => i.style.background = '');
+        div.style.background = '#eef2ff';
+        window._selectedVideo = vid;
+      };
+      container.appendChild(div);
+      if (idx === 0) div.click();
+    });
+  }
+
+  function escapeHtml(str) { return (str || '').replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+  // ----- start download -----
+  async function startDownload() {
+    const video = window._selectedVideo;
+    if (!video) { showStatus('Select a video from the list first', 'error'); return; }
+    const quality = document.getElementById('quality').value;
+    const autoOpen = document.getElementById('auto-open')?.checked || false;
+
+    showStatus('⏳ Adding download...', 'info');
+    const resp = await sendToBg('add-download', {
+      downloadInfo: {
+        url: video.url,
+        title: video.title || document.title,
+        quality: quality,
+        pageUrl: video.pageUrl || video.url,
+      }
+    });
+    if (resp.success) {
+      showStatus('✓ Download added successfully!', 'success');
+      if (autoOpen) {
+        // optional: open external app (not standard, but user can click)
+      }
+    } else {
+      showStatus(`Failed: ${resp.error}`, 'error');
+    }
+  }
+
+  // ----- load downloads status -----
+  async function loadDownloads() {
+    const container = document.getElementById('downloads-list');
+    container.innerHTML = '<div style="padding:16px; text-align:center;"><span class="loader"></span> Loading...</div>';
+    const resp = await sendToBg('get-download-status', {});
+    if (!resp.success || !resp.status || resp.status.length === 0) {
+      container.innerHTML = '<div style="padding:16px; text-align:center; color:#94a3b8;">No active downloads</div>';
+      return;
+    }
+    container.innerHTML = '';
+    resp.status.forEach(dl => {
+      const div = document.createElement('div');
+      div.className = 'video-item';
+      div.innerHTML = `<div class="video-title">${escapeHtml(dl.title || 'Untitled')}</div>
+                       <div class="video-url">${dl.progress || 'pending'} | ${dl.status || 'queued'}</div>`;
+      container.appendChild(div);
+    });
+  }
+
+  // ----- save settings -----
+  function saveSettings() {
+    const autoOpen = document.getElementById('auto-open').checked;
+    const showNotifs = document.getElementById('show-notifs').checked;
+    chrome.storage.sync.set({ autoOpen, showNotifications: showNotifs, downloadQuality: document.getElementById('quality').value });
+    showStatus('Settings saved', 'success');
+  }
+
+  async function loadSettings() {
+    const res = await chrome.storage.sync.get(['autoOpen', 'showNotifications', 'downloadQuality']);
+    if (res.autoOpen !== undefined) document.getElementById('auto-open').checked = res.autoOpen;
+    if (res.showNotifications !== undefined) document.getElementById('show-notifs').checked = res.showNotifications;
+    if (res.downloadQuality) document.getElementById('quality').value = res.downloadQuality;
+  }
+
+  // ----- detect from current tab -----
+  async function detectCurrentTab() {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab) { showStatus('No active tab', 'error'); return; }
+    const videos = await detectFromUrl(tab.url);
+    showVideoList(videos);
+  }
+
+  // ----- tab switching -----
+  function switchTab(tabId) {
+    document.getElementById('download-tab').style.display = tabId === 'download' ? 'block' : 'none';
+    document.getElementById('downloads-tab').style.display = tabId === 'downloads' ? 'block' : 'none';
+    document.getElementById('settings-tab').style.display = tabId === 'settings' ? 'block' : 'none';
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(`tab-${tabId}`).classList.add('active');
+    if (tabId === 'downloads') loadDownloads();
+  }
+
+  // ----- event listeners -----
+  document.getElementById('detect-btn').onclick = async () => {
+    const url = document.getElementById('video-url').value.trim();
+    if (!url) { showStatus('Enter a URL', 'error'); return; }
+    const videos = await detectFromUrl(url);
+    showVideoList(videos);
+  };
+  document.getElementById('current-tab-btn').onclick = detectCurrentTab;
+  document.getElementById('start-download-btn').onclick = startDownload;
+  document.getElementById('refresh-downloads').onclick = loadDownloads;
+  document.getElementById('save-settings-btn').onclick = saveSettings;
+  document.getElementById('tab-download').onclick = () => switchTab('download');
+  document.getElementById('tab-downloads').onclick = () => switchTab('downloads');
+  document.getElementById('tab-settings').onclick = () => switchTab('settings');
+
+  loadSettings();
+  switchTab('download');
+</script>
+</body>
+</html>
